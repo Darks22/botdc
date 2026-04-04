@@ -122,7 +122,7 @@ client.on("interactionCreate", async (interaction) => {
 
       voiceStart = Date.now();
 
-      return interaction.reply(`🔒 Bot masuk ke VC: ${channel.name}`);
+      return interaction.reply(`🔒 Bot gacor nih masuk ke  ${channel.name}`);
     }
 
     // ❌ STOP
@@ -138,14 +138,14 @@ client.on("interactionCreate", async (interaction) => {
     // 📊 STATUS
     if (sub === "status") {
       const conn = getVoiceConnection(interaction.guild.id);
-      return interaction.reply(conn ? "✅ VC aktif" : "❌ VC tidak aktif");
+      return interaction.reply(conn ? "✅ VC aktif" : "❌ lagi turu gue");
     }
   }
 
   // ⏱️ RECORD (REALTIME HH:MM:SS)
   if (cmd === "record") {
     if (!voiceStart) {
-      return interaction.reply("❌ Belum ada record");
+      return interaction.reply("❌ join kan dulu blog, baru record");
     }
 
     function formatTime(seconds) {
@@ -158,7 +158,7 @@ client.on("interactionCreate", async (interaction) => {
         .padStart(2, "0")}:${detik.toString().padStart(2, "0")}`;
     }
 
-    await interaction.reply("⏱️ Memulai record...");
+    await interaction.reply("⏱️ bisa sabar gak lu bgst...");
 
     let count = 0;
 
