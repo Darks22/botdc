@@ -31,7 +31,18 @@ client.once("clientReady", () => {
 });
 
 client.on("error", (err) => console.error("[ERROR]", err));
-process.on("unhandledRejection", (err) => console.error("[UNHANDLED]", err));
+process.on("unhandledRejection", (err) => {
+  if (err && err.message && err.message.includes("Cannot perform IP discovery")) {
+    console.warn("[VOICE] Koneksi voice gagal (UDP tidak didukung). Membersihkan koneksi...");
+    client.guilds.cache.forEach((guild) => {
+      const conn = getVoiceConnection(guild.id);
+      if (conn) conn.destroy();
+    });
+    voiceStart = null;
+    return;
+  }
+  console.error("[UNHANDLED]", err);
+});
 
 client.on("interactionCreate", async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
@@ -207,10 +218,16 @@ client.on("interactionCreate", async (interaction) => {
         return interaction.reply({ embeds: [embed], ephemeral: true });
       }
 
-      joinVoiceChannel({
+      const connection = joinVoiceChannel({
         channelId: channel.id,
         guildId: channel.guild.id,
         adapterCreator: channel.guild.voiceAdapterCreator
+      });
+
+      connection.on("error", (err) => {
+        console.warn("[VOICE] Koneksi error:", err.message);
+        connection.destroy();
+        voiceStart = null;
       });
 
       voiceStart = Date.now();
