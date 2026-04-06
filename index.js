@@ -1,5 +1,8 @@
 require("dotenv").config();
 
+const http = require("http");
+http.createServer((req, res) => res.end("OK")).listen(8080);
+
 const { 
   Client, 
   GatewayIntentBits,
