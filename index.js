@@ -9,7 +9,7 @@ const {
   ChannelType,
   EmbedBuilder,
   Colors,
-  AuditLogEvent
+  MessageFlags
 } = require("discord.js");
 
 const {
@@ -48,7 +48,6 @@ process.on("unhandledRejection", (err) => {
       const conn = getVoiceConnection(guild.id);
       if (conn) conn.destroy();
     });
-    voiceStart = null;
     return;
   }
   console.error("[UNHANDLED]", err);
@@ -130,8 +129,8 @@ client.on("interactionCreate", async (interaction) => {
 
   // ── PING ──────────────────────────────────────────────────────────────────
   if (cmd === "ping") {
-    const sent = await interaction.reply({ content: "⏳ Mengukur latensi...", fetchReply: true });
-    const roundtrip = sent.createdTimestamp - interaction.createdTimestamp;
+    const { resource } = await interaction.reply({ content: "⏳ Mengukur latensi...", withResponse: true });
+    const roundtrip = resource.message.createdTimestamp - interaction.createdTimestamp;
     const ws = Math.round(client.ws.ping);
     const status = (ms) => ms < 100 ? "🟢 Sangat Baik" : ms < 200 ? "🟡 Baik" : "🔴 Tinggi";
 
@@ -412,7 +411,7 @@ client.on("interactionCreate", async (interaction) => {
         const embed = new EmbedBuilder()
           .setColor(Colors.Red)
           .setDescription("❌ Pilih voice channel yang valid.");
-        return interaction.reply({ embeds: [embed], ephemeral: true });
+        return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
       }
 
       const connection = joinVoiceChannel({
@@ -424,7 +423,6 @@ client.on("interactionCreate", async (interaction) => {
       connection.on("error", (err) => {
         console.warn("[VOICE] Koneksi error:", err.message);
         connection.destroy();
-        voiceStart = null;
       });
 
       voiceStart = Date.now();
